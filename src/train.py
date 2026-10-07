@@ -8,7 +8,7 @@ import pandas as pd
 import numpy as np
 
 def parse_args():
-    parser = argparse.ArgumentParser(description="KGCNMP Training Script")
+    parser = argparse.ArgumentParser(description="SyndromeKGNM RGCN Training Script")
     parser.add_argument('--data_dir', type=str, default='', help='Data directory')
     parser.add_argument('--out_dir', type=str, default='', help='Output directory')
     parser.add_argument('--model', type=str, default='complex', choices=['complex', 'distmult'])

@@ -1,12 +1,12 @@
-# KGCNMP: Knowledge Graph Completion using Graph Convolutional Networks for Multi-Relational Prediction
+# SyndromeKGNM: A Framework for TCM Disease-Syndrome Biomarker Discovery via Knowledge Graph Completion and Network Medicine
 
 ### Overview
 
-![KGCNMPFramework](KGCNMPFramework.jpg)
+![SyndromeKGNM framework](SyndromeKGNMFramework.png)
 
-We integrate multiple relations from knowledge bases to construct a biological Knowledge Graph (KG) and develop an end-to-end knowledge graph completion model, named KGCNMP. 
+SyndromeKGNM integrates traditional Chinese medicine and molecular data to construct disease-syndrome-centered knowledge graphs, predict syndrome-associated genes through knowledge graph completion, screen core disease-syndrome genes with network medicine, and perform multi-dimensional biological validation.
 
-KGCNMP introduces a Relational Graph Convolutional Network (RGCN) based encoder along with interaction-based decoders (ComplEx and DistMult) to accurately learn embeddings of entities and relations. Perceiving related knowledge, the model is capable of learning the connotation of different relations and endows biological entities and relations with more comprehensive and precise representations, which is beneficial to multi-relational downstream analyses. 
+The knowledge graph completion component uses a Relational Graph Convolutional Network (RGCN) encoder with ComplEx and DistMult decoders to learn entity and relation embeddings for downstream network-medicine analyses.
 
 ### Requirements
 
@@ -25,18 +25,18 @@ Before you begin, ensure you have the following packages on your system:
 python src/train.py
 ```
 
-The current hyperparameter default is the same setting we use in this paper (for all ten folds).
+The default hyperparameters correspond to the settings used in this study.
 
-To run the KDGene model, several parameters can be adjusted according to your specific needs. Below is a list of these parameters along with their descriptions: 
+The following parameters can be adjusted for a run:
 
 - `--model`: (str) Choice of decoder: `complex` or `distmult`. Default is `complex`.
 - `--dim`: (int) Embedding dimension. 
 - `--batch_size`: (int) Size of the batch used in training.
-- `--learning_rate`: (float) Learning rate used for optimization. 
+- `--lr`: (float) Learning rate used for optimization.
 - `--epochs`: (int) Number of training epochs.
 - `--runs`: (int) Number of independent runs.
 
-Here is an example command to run the KGCNMP model with specified parameters: 
+For example:
 
 ```bash
 python src/train.py --dim 100 --model complex --batch_size 1024 --lr 0.01 --epochs 100
@@ -77,24 +77,26 @@ python eval/get_inter_gene_Top100.py
 
 ### Dataset
 
-We select curated disease-gene associations from the DisGeNet database [1] as a benchmark dataset and apply the 10-fold cross-validation to evaluate the disease gene prediction algorithms. For each fold, there are 117,738 disease-gene associations in the training set and 13,082 in the testing set.  The dataset can be accessed at the following path: `/KDGene/DisGeNet_cv`.
+The default knowledge graph data are stored in the repository's `data/` directory. The training and test triples are provided in `data/train_triples_multirel.xlsx` and `data/test_triples_multirel.xlsx`; entity and relation type maps are provided in `data/entity_type.xlsx` and `data/relation_type_map.xlsx`.
 
-To learn more comprehensive representations of diseases and genes, we introduce the knowledge of different relation types to construct a biological KG. Regarding diseases, the Disease-Symptom relations from SymMap [2] and the Drug-Disease relations from SIDER [3] are introduced into the KG. Regarding genes, we introduce the Protein-Protein Interactions (PPI) from STRING [4], the Drug-Protein relations from STITCH [5], the Protein-GO relations from GO [6], and the Protein-Pathway relations from KEGG [7]. All triples in the knowledge graph can be accessed at the path: `/KDGene/src_data`. **When opting to incorporate various types of relations into the knowledge graph**, it's essential to update the corresponding section within the code. Specifically, this adjustment needs to be made at line 66 in the datasets.py file.
-
-In our framework, there are no restrictions on the entity type and relation type which means the construction of the KG is flexible. When you use it, the disease-gene relation facts can be added or subtracted from the KG to complete the training according to the demand. As the amount of knowledge in biomedical databases grows, abundant facts about new types of relations can be continuously added to the KG. **It is important to note** that when incorporating additional data, it is necessary to update the lists of entity and relation IDs. These lists can be found and updated in the file located at `/KDGene/DisGeNet_cv/ent_id (or rel_id)`.
+The entity and relation maps define the types used by type-constrained evaluation. The training script builds its entity and relation IDs from the training triples, so the maps and triples should be updated together when preparing a different graph.
 
 ### Reference
 
-[1] Pang H, Wei S, Zhao Y, He L, Wang J, Liu B, et al. Effective attention-based network for syndrome differentiation of AIDS[J]. BMC Med Inform Decis Mak. 2020, 20(1): 264.
+[1] Hu JQ, Wang CC, Duan F, Li XT, Liu R, Xu WM, et al. Study on macrocosmic diagnostic criteria for coronary heart disease with intermingled phlegm and blood stasis syndrome [in Chinese]. Zhongguo Zhong Xi Yi Jie He Za Zhi. 2016;36(10):1164–8.
 
-[2] Zhang B, Zhou L, Chen K, Fang X, Li Q, Gao Z, et al. Investigation on Phenomics of Traditional Chinese Medicine from the Diabetes[J]. Phenomics. 2024, 4(3): 257-68.
+[2] China Association of Chinese Medicine. Guideline for the diagnosis and treatment of stable angina pectoris of coronary heart disease in traditional Chinese medicine [in Chinese]. Zhongyi Zazhi. 2019;60(21):1880–90.
 
-[3] Yuan C, Zhang W, Wang J, Huang C, Shu B, Liang Q, et al. Chinese Medicine Phenomics (Chinmedphenomics): Personalized, Precise and Promising[J]. Phenomics. 2022, 2(6): 383-8.
+[3] Specialty Committee of Digestive System Diseases, Chinese Association of Integrative Medicine. Expert consensus on the diagnosis and treatment of nonalcoholic fatty liver disease with integrated traditional Chinese and Western medicine (2025) [in Chinese]. Zhongguo Zhong Xi Yi Jie He Xiao Hua Za Zhi. 2025;33(4):339–50.
 
-[4] Edgar R, Domrachev M, Lash AE. Gene Expression Omnibus: NCBI gene expression and hybridization array data repository[J]. Nucleic acids research. 2002, 30(1): 207-10.
+[4] Gao TS, Ni Q. Guideline for the diagnosis and treatment of thyroid nodules by integrating disease and syndrome (2022) [in Chinese]. Zhongyi Zazhi. 2023;64(4):425–32.
 
-[5] Weinstein JN, Collisson EA, Mills GB, Shaw KR, Ozenberger BA, Ellrott K, et al. The Cancer Genome Atlas Pan-Cancer analysis project[J]. Nat Genet. 2013, 45(10): 1113-20.
+[5] Wang Y. Expert consensus on the integrated traditional Chinese and Western medicine diagnosis and treatment of vascular Parkinsonism (2022) [in Chinese]. Chin J Stroke. 2022;17(4):334–40.
 
-[6] Xu HY, Zhang YQ, Liu ZM, Chen T, Lv CY, Tang SH, et al. ETCM: an encyclopaedia of traditional Chinese medicine[J]. Nucleic acids research. 2019, 47(D1): D976-d82.
+[6] Zhou X, Lei L, Liu J, Halu A, Zhang Y, Li B, et al. A systems approach to refine disease taxonomy by integrating phenotypic and molecular networks. EBioMedicine. 2018;31:79–91.
 
-[7] Ru J, Li P, Wang J, Zhou W, Li B, Huang C, et al. TCMSP: a database of systems pharmacology for drug discovery from herbal medicines[J]. J Cheminform. 2014, 6: 13.
+[7] Menche J, Sharma A, Kitsak M, Ghiassian SD, Vidal M, Loscalzo J, et al. Uncovering disease–disease relationships through the incomplete interactome. Science. 2015;347(6224):1257601.
+
+[8] Guney E, Menche J, Vidal M, Barabási AL. Network-based in silico drug efficacy screening. Nat Commun. 2016;7:10331.
+
+[9] Yang G, Zhou S, He H, Shen Z, Liu Y, Hu J, et al. Exploring the “gene-protein-metabolite” network of coronary heart disease with phlegm and blood stasis syndrome by integrated multi-omics strategy. Front Pharmacol. 2022;13:1022627.
